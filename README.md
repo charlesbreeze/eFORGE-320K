@@ -1,20 +1,56 @@
 # eFORGE-320K
 
-A Python version of [eFORGE](https://github.com/charlesbreeze/eFORGE) for the Horvath MammalMethyl 320K array. It tests whether a list of mouse probes is enriched at DNase I hypersensitive sites across 197 mouse tissue and cell profiles (mm10).
+[eFORGE](https://github.com/charlesbreeze/eFORGE) tests whether a list of DNA methylation probes overlaps DNase I hypersensitive sites more often than expected by chance. This Python version for the Horvath MammalMethyl 320K array compares your probes with matched background sets across 197 mouse tissue and cell profiles (mm10).
 
-## Run eFORGE
+## HPC quick start (SQLite database included)
 
-Use Python 3.10 or later with SQLite. Put one full Illumina probe ID per line in `probes.txt`. At least five probes must remain after filtering.
+The [32 MB download](https://raw.githubusercontent.com/charlesbreeze/eFORGE-320K/main/dist/eFORGE-320K-hpc.tar.gz) includes the code, a 100-probe example and the **prebuilt SQLite database**. You only need Python 3.10 or later with SQLite support. No pip, Conda or database build is required.
 
-```sh
-python3 mouse/eforge.py probes.txt --reference build/mouse --out results
+Run these commands in a fresh directory on the cluster. Use a compute node for the analysis if your cluster requires it.
+
+```bash
+wget https://raw.githubusercontent.com/charlesbreeze/eFORGE-320K/main/dist/eFORGE-320K-hpc.tar.gz
+tar -xzf eFORGE-320K-hpc.tar.gz
+cd eFORGE-320K
+python3 --version
+python3 mouse/eforge.py example.txt --out example_results
 ```
 
-Open `results/results.html` for the ranked results and Manhattan plot PDF. The output also includes `results.tsv`, background counts and a record of filtering and matching in `run.json`.
+The example should retain 100 probes and test 197 profiles. Open `example_results/results.html` for the ranked results and Manhattan plot PDF.
 
-## Reference files
+The program automatically reads `build/mouse/eforge_1.2.db` (150 MiB unpacked). It stores precomputed overlaps for 282,744 probe positions across all 197 profiles, so you do not need the original DNase files. [SHA-256 checksum](https://raw.githubusercontent.com/charlesbreeze/eFORGE-320K/main/dist/eFORGE-320K-hpc.tar.gz.sha256)
 
-If you already have the eFORGE-320K reference, point `--reference` to the directory containing `eforge_1.2.db`. To build it locally, place the following files in `inputs/` and run `python3 mouse/build_320.py --inputs inputs` from the repository root. This creates `build/mouse/`.
+If you cloned the repository, run this from the repository root instead of downloading the package again.
+
+```bash
+tar -xzf dist/eFORGE-320K-hpc.tar.gz --strip-components=1 \
+  eFORGE-320K/build/mouse/eforge_1.2.db eFORGE-320K/example.txt
+```
+
+## Run your own analysis
+
+Put one full Illumina probe ID per line in `probes.txt`. At least five probes must remain after filtering. Choose a new output directory for each run.
+
+```bash
+python3 mouse/eforge.py probes.txt --out my_results --correction BY --reps 1000
+```
+
+Use `--correction BH` for Benjamini–Hochberg. Each run writes the Manhattan PDF, `results.html`, `results.tsv`, background counts and a filtering and matching summary in `run.json`.
+
+For Slurm, submit the same analysis from the eFORGE-320K directory. Adjust resources and account settings for your cluster.
+
+```bash
+sbatch --cpus-per-task=1 --mem=4G --time=00:30:00 \
+  --wrap="python3 mouse/eforge.py probes.txt --out slurm_results"
+```
+
+## Optional reference rebuild
+
+To build a separate database, place the files below in `inputs/` and choose a new output directory. Use `--reference build/rebuilt` when running eFORGE with that database.
+
+```bash
+python3 mouse/build_320.py --inputs inputs --out build/rebuilt
+```
 
 - Clock Foundation A1 manifest `HorvathMammalMethyl320_A1.csv` and the two v1.3 annotation files `HorvathMammalChip_SpeciesGenomeCoordsUnique_v1.3.csv` and `HorvathMammalChip_SpeciesSourcesTaxonomyAndKeys_v1.3.csv`
 - [Illumina Mouse A2 manifest](https://support.illumina.com/downloads/infinium-mouse-methylation-manifest-file.html) saved as `illumina-mouse-manifest.zip`
