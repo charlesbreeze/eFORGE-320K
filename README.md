@@ -23,7 +23,7 @@ If you already have the eFORGE-320K reference, point `--reference` to the direct
 
 ## Defaults
 
-Each genomic position counts once. In lexicographic order of mapped probe IDs, eFORGE skips probes within 1,000 bp of a retained probe. Use `--noproxy` to disable this distance filter.
+Each genomic position counts once. eFORGE skips probes within 1,000 bp of a retained probe. Use `--noproxy` to disable this distance filter.
 
 The full reference contains 282,744 unique probe positions. Each of 1,000 background sets matches the retained counts in 21 bins defined by RefSeq gene region and island context. Sampling excludes retained probes and proceeds without replacement within a set. Background probes have no distance filter.
 
