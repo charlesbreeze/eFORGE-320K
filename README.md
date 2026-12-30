@@ -64,3 +64,18 @@ Each genomic position counts once. eFORGE skips probes within 1,000 bp of a reta
 The full reference contains 282,744 unique probe positions. Each of 1,000 background sets matches the retained counts in 21 bins defined by RefSeq gene region and island context. Sampling excludes retained probes and proceeds without replacement within a set.  
 
 For each profile, eFORGE adds one to the total background hits, divides by the total background probes drawn and rounds to six decimals for a one-sided binomial test. Benjamini–Yekutieli correction is applied across the 197 profiles. Use `--correction BH` for Benjamini–Hochberg or `--help` for other options.
+
+## Background bin sizes
+
+Counts are unique probe positions in the full reference, before excluding the retained probes for a run. Shore and shelf form a single matching category.
+
+| RefSeq gene region | Island | Shore + shelf | Open sea | Total |
+|:---|---:|---:|---:|---:|
+| TSS200 | 6,142 | 4,845 | 7,472 | 18,459 |
+| TSS1500 | 5,554 | 12,080 | 7,385 | 25,019 |
+| First exon | 7,190 | 3,283 | 8,843 | 19,316 |
+| Body | 7,268 | 16,534 | 93,322 | 117,124 |
+| 3′ UTR | 162 | 1,029 | 3,209 | 4,400 |
+| 5′ UTR | 1,654 | 3,993 | 11,636 | 17,283 |
+| Intergenic | 2,101 | 5,430 | 73,612 | 81,143 |
+| **Total** | **30,071** | **47,194** | **205,479** | **282,744** |
