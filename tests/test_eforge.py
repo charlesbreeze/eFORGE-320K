@@ -14,14 +14,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "mouse"))
 import eforge
 
 
-EXAMPLE = "liver_hypomethylated_tDMPs_generated_from_Wanding_Zhou_et_al_Cell_Genomics_2022_GSE184410.txt"
+EXAMPLE = "liver_hypomethylated_tDMPs_limma_BH_adjP_lt_1e-30_generated_from_Wanding_Zhou_et_al_Cell_Genomics_2022_GSE184410.txt"
 
 class CitationTests(unittest.TestCase):
     def test_citations_match_readme(self):
         root = Path(__file__).resolve().parents[1]
         refs = (root / "CITATIONS.txt").read_text(encoding="utf-8").split("\n\n", 1)[1]
         readme = (root / "README.md").read_text(encoding="utf-8")
-        citations = readme.rsplit("## CITING ", 1)[1]
+        citations = readme.rsplit("## Citing ", 1)[1]
         self.assertIn("(CITATIONS.bib", citations)
         papers = refs.strip().split("\n\n")[1:]
         self.assertEqual(len(papers), 4)

@@ -13,7 +13,7 @@ wget https://raw.githubusercontent.com/charlesbreeze/eFORGE-320K/main/dist/eFORG
 tar -xzf eFORGE-320K-hpc.tar.gz
 cd eFORGE-320K
 python3 --version
-python3 mouse/eforge.py liver_hypomethylated_tDMPs_generated_from_Wanding_Zhou_et_al_Cell_Genomics_2022_GSE184410.txt --out liver_results
+python3 mouse/eforge.py liver_hypomethylated_tDMPs_limma_BH_adjP_lt_1e-30_generated_from_Wanding_Zhou_et_al_Cell_Genomics_2022_GSE184410.txt --out liver_results
 ```
 
 **Expected result.** The 1 kb filter removes 19 probes and retains 176. With the default seed and 1,000 replicates, 14 of 197 profiles pass BY q ≤ 0.05. All 14 are liver profiles (`mLiver`). The leading profile, `mLiver-DS14605`, has 68 overlaps versus 18.429 expected. Open `liver_results/results.html` for the ranked results and Manhattan plot PDF.
@@ -29,7 +29,7 @@ tar -xzf dist/eFORGE-320K-hpc.tar.gz --strip-components=1 \
 
 ## Liver example
 
-We generated [these liver tissue-specific differentially methylated positions (tDMPs)](liver_hypomethylated_tDMPs_generated_from_Wanding_Zhou_et_al_Cell_Genomics_2022_GSE184410.txt) from [Wanding Zhou et al., *Cell Genomics* (2022)](https://doi.org/10.1016/j.xgen.2022.100144), [GEO GSE184410](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE184410). The study used the MM285 array. Both mouse eFORGE examples use the same probes, which map to both arrays, and each version tests them against its own full array background. `example.txt` contains the same list for compatibility.
+We generated [these liver tissue-specific differentially methylated positions (tDMPs)](liver_hypomethylated_tDMPs_limma_BH_adjP_lt_1e-30_generated_from_Wanding_Zhou_et_al_Cell_Genomics_2022_GSE184410.txt) from [Wanding Zhou et al., *Cell Genomics* (2022)](https://doi.org/10.1016/j.xgen.2022.100144), [GEO GSE184410](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE184410). The study used the MM285 array. Both mouse eFORGE examples use the same probes, which map to both arrays, and each version tests them against its own full array background. `example.txt` contains the same list for compatibility.
 
 All **195 tDMPs are hypomethylated in liver** relative to each of the other 15 tissues. We included every probe with a tissue-specific **BH-adjusted P < 1e-30**. We chose this cutoff to give a compact example of 100–200 probes before testing DNase I enrichment. The [selection table](liver_tDMPs_selection.tsv) lists probes by adjusted P value and records the direction for each one. We applied no minimum methylation difference.
 
@@ -92,7 +92,7 @@ Counts are unique probe positions in the full reference, before excluding the re
 | Intergenic | 2,101 | 5,430 | 73,612 | 81,143 |
 | **Total** | **30,071** | **47,194** | **205,479** | **282,744** |
 
-## CITING eFORGE-320K
+## Citing eFORGE-320K
 
 If you use eFORGE-320K in your research, please cite the [following works](CITATIONS.bib "BibTeX"):
 
