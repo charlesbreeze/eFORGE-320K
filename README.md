@@ -2,7 +2,7 @@
 
 [eFORGE](https://github.com/charlesbreeze/eFORGE) tests whether a list of DNA methylation probes overlaps DNase I hypersensitive sites more often than expected by chance. This Python version supports the [Mammal320K array](https://clockfoundation.org/horvath-mammalian-array/) (HorvathMammalMethylChip320). It compares your probes with matched background sets across 197 mouse tissue and cell profiles (mm10).
 
-## HPC quick start (SQLite database included)
+## HPC quick start 
 
 The [32 MB download](https://raw.githubusercontent.com/charlesbreeze/eFORGE-320K/main/dist/eFORGE-320K-hpc.tar.gz) includes the code, a liver example with 195 hypomethylated probes and the **prebuilt SQLite database**. You only need Python 3.10 or later with SQLite support. No pip, Conda or database build is required.
 
