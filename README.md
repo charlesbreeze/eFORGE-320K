@@ -4,7 +4,7 @@
 
 ## HPC quick start (SQLite database included)
 
-The [32 MB download](https://raw.githubusercontent.com/charlesbreeze/eFORGE-320K/main/dist/eFORGE-320K-hpc.tar.gz) includes the code, a 100-probe example and the **prebuilt SQLite database**. You only need Python 3.10 or later with SQLite support. No pip, Conda or database build is required.
+The [32 MB download](https://raw.githubusercontent.com/charlesbreeze/eFORGE-320K/main/dist/eFORGE-320K-hpc.tar.gz) includes the code, a 103-probe example and the **prebuilt SQLite database**. You only need Python 3.10 or later with SQLite support. No pip, Conda or database build is required.
 
 Run these commands in a fresh directory on the cluster. Use a compute node for the analysis if your cluster requires it.
 
@@ -16,7 +16,7 @@ python3 --version
 python3 mouse/eforge.py example.txt --out example_results
 ```
 
-The example should retain 100 probes and test 197 profiles. Open `example_results/results.html` for the ranked results and Manhattan plot PDF.
+The example contains 103 probes. The default 1 kb filter removes three nearby probes and retains 100 for testing across 197 profiles. To keep all 103, run `python3 mouse/eforge.py example.txt --noproxy --out example_unfiltered`. Open `example_results/results.html` for the ranked results and Manhattan plot PDF.
 
 The program automatically reads `build/mouse/eforge_1.2.db` (150 MiB unpacked). It stores precomputed overlaps for 282,744 probe positions across all 197 profiles, so you do not need the original DNase files. [SHA-256 checksum](https://raw.githubusercontent.com/charlesbreeze/eFORGE-320K/main/dist/eFORGE-320K-hpc.tar.gz.sha256)
 
@@ -53,7 +53,7 @@ python3 mouse/build_320.py --inputs inputs --out build/rebuilt
 ```
 
 - Clock Foundation A1 manifest `HorvathMammalMethyl320_A1.csv` and the two v1.3 annotation files `HorvathMammalChip_SpeciesGenomeCoordsUnique_v1.3.csv` and `HorvathMammalChip_SpeciesSourcesTaxonomyAndKeys_v1.3.csv`
-- [Illumina Mouse A2 manifest](https://support.illumina.com/downloads/infinium-mouse-methylation-manifest-file.html) saved as `illumina-mouse-manifest.zip`
+- [Illumina Infinium Mouse Methylation BeadChip v1.0 A2 manifest](https://support.illumina.com/downloads/infinium-mouse-methylation-manifest-file.html) saved as `illumina-mouse-manifest.zip`
 - [Mouse atlas File S1](https://www.biorxiv.org/content/biorxiv/early/2020/06/28/2020.06.26.172718/DC6/embed/media-6.gz?download=true) saved as `mouse-atlas-mm10.bed.gz`
 - [UCSC mm10 genome](https://hgdownload.soe.ucsc.edu/goldenPath/mm10/bigZips/) files `mm10.2bit` and `mm10.chrom.sizes`, plus [RefSeq](https://hgdownload.soe.ucsc.edu/goldenPath/mm10/database/refGene.txt.gz) and [islands](https://hgdownload.soe.ucsc.edu/goldenPath/mm10/database/cpgIslandExt.txt.gz) saved as `mm10.refGene.txt.gz` and `mm10.cpgIslandExt.txt.gz`
 

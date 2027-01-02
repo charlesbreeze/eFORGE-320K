@@ -1,5 +1,6 @@
 """Offline unit tests with synthetic probe IDs. No reference download required."""
 
+import json
 import math
 import subprocess
 import tempfile
@@ -44,6 +45,9 @@ class CitationTests(unittest.TestCase):
                  "--reps", "10", "--out", "results"],
                 cwd=temp, capture_output=True, text=True, check=True,
             )
+            self.assertIn("100 unique probes retained, 3 nearby, 0 unknown or excluded.", run.stdout)
+            audit = json.loads((Path(temp) / "results" / "run.json").read_text())
+            self.assertEqual(len(audit["proximity_removed"]), 3)
             for filename in ("CITATIONS.txt", "CITATIONS.bib"):
                 with self.subTest(filename=filename):
                     cited = Path(temp) / "results" / filename
