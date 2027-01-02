@@ -1,0 +1,177 @@
+cff-version: 1.2.0
+message: Please cite the original eFORGE paper below and the additional publications listed at the end of the eFORGE-320K README.
+type: software
+title: eFORGE-320K
+authors:
+  - family-names: Breeze
+    given-names: Charles E.
+repository-code: https://github.com/charlesbreeze/eFORGE-320K
+preferred-citation:
+  type: article
+  title: 'eFORGE: A Tool for Identifying Cell Type-Specific Signal in Epigenomic Data'
+  authors:
+    - family-names: Breeze
+      given-names: Charles E.
+    - family-names: Paul
+      given-names: Dirk S.
+    - family-names: van Dongen
+      given-names: Jenny
+    - family-names: Butcher
+      given-names: Lee M.
+    - family-names: Ambrose
+      given-names: John C.
+    - family-names: Barrett
+      given-names: James E.
+    - family-names: Lowe
+      given-names: Robert
+    - family-names: Rakyan
+      given-names: Vardhman K.
+    - family-names: Iotchkova
+      given-names: Valentina
+    - family-names: Frontini
+      given-names: Mattia
+    - family-names: Downes
+      given-names: Kate
+    - family-names: Ouwehand
+      given-names: Willem H.
+    - family-names: Laperle
+      given-names: Jonathan
+    - family-names: Jacques
+      given-names: Pierre-Étienne
+    - family-names: Bourque
+      given-names: Guillaume
+    - family-names: Bergmann
+      given-names: Anke K.
+    - family-names: Siebert
+      given-names: Reiner
+    - family-names: Vellenga
+      given-names: Edo
+    - family-names: Saeed
+      given-names: Sadia
+    - family-names: Matarese
+      given-names: Filomena
+    - family-names: Martens
+      given-names: Joost H.A.
+    - family-names: Stunnenberg
+      given-names: Hendrik G.
+    - family-names: Teschendorff
+      given-names: Andrew E.
+    - family-names: Herrero
+      given-names: Javier
+    - family-names: Birney
+      given-names: Ewan
+    - family-names: Dunham
+      given-names: Ian
+    - family-names: Beck
+      given-names: Stephan
+  year: 2016
+  journal: Cell Reports
+  volume: 17
+  issue: 8
+  start: 2137
+  end: 2150
+  doi: 10.1016/j.celrep.2016.10.059
+  url: https://doi.org/10.1016/j.celrep.2016.10.059
+references:
+  - type: article
+    title: 'eFORGE v2.0: updated analysis of cell type-specific signal in epigenomic data'
+    authors:
+      - family-names: Breeze
+        given-names: Charles E
+      - family-names: Reynolds
+        given-names: Alex P
+      - family-names: van Dongen
+        given-names: Jenny
+      - family-names: Dunham
+        given-names: Ian
+      - family-names: Lazar
+        given-names: John
+      - family-names: Neph
+        given-names: Shane
+      - family-names: Vierstra
+        given-names: Jeff
+      - family-names: Bourque
+        given-names: Guillaume
+      - family-names: Teschendorff
+        given-names: Andrew E
+      - family-names: Stamatoyannopoulos
+        given-names: John A
+      - family-names: Beck
+        given-names: Stephan
+    year: 2019
+    journal: Bioinformatics
+    volume: 35
+    issue: 22
+    start: 4767
+    end: 4769
+    doi: 10.1093/bioinformatics/btz456
+    url: https://doi.org/10.1093/bioinformatics/btz456
+  - type: book
+    title: Cell Type-Specific Signal Analysis in Epigenome-Wide Association Studies
+    authors:
+      - family-names: Breeze
+        given-names: Charles E.
+    year: 2022
+    start: 57
+    end: 71
+    doi: 10.1007/978-1-0716-1994-0_5
+    url: https://doi.org/10.1007/978-1-0716-1994-0_5
+    collection-title: 'Epigenome-Wide Association Studies: Methods and Protocols'
+    section: '5'
+    editors:
+      - family-names: Guan
+        given-names: Weihua
+    publisher:
+      name: Springer US
+    notes: Preprint available at https://www.biorxiv.org/content/10.1101/2021.05.21.445209v1
+  - type: article
+    title: Atlas and developmental dynamics of mouse DNase I hypersensitive sites
+    authors:
+      - family-names: Breeze
+        given-names: Charles E.
+      - family-names: Lazar
+        given-names: John
+      - family-names: Mercer
+        given-names: Tim
+      - family-names: Halow
+        given-names: Jessica
+      - family-names: Washington
+        given-names: Ida
+      - family-names: Lee
+        given-names: Kristen
+      - family-names: Ibarrientos
+        given-names: Sean
+      - family-names: Castillo
+        given-names: Andres
+      - family-names: Neri
+        given-names: Fidencio
+      - family-names: Haugen
+        given-names: Eric
+      - family-names: Rynes
+        given-names: Eric
+      - family-names: Reynolds
+        given-names: Alex
+      - family-names: Bates
+        given-names: Daniel
+      - family-names: Diegel
+        given-names: Morgan
+      - family-names: Dunn
+        given-names: Douglas
+      - family-names: Kaul
+        given-names: Rajinder
+      - family-names: Sandstrom
+        given-names: Richard
+      - family-names: Meuleman
+        given-names: Wouter
+      - family-names: Bender
+        given-names: M.A.
+      - family-names: Groudine
+        given-names: Mark
+      - family-names: Stamatoyannopoulos
+        given-names: John A.
+    year: 2020
+    doi: 10.1101/2020.06.26.172718
+    url: https://www.biorxiv.org/content/10.1101/2020.06.26.172718v3
+    journal: bioRxiv
+    status: preprint
+    version: '3'

@@ -27,18 +27,6 @@ tar -xzf dist/eFORGE-320K-hpc.tar.gz --strip-components=1 \
   eFORGE-320K/build/mouse/eforge_1.2.db eFORGE-320K/example.txt
 ```
 
-## CITING eFORGE-320K
-
-If you use eFORGE-320K in your research, please cite the following publications:
-
-Breeze CE, Paul DS, van Dongen J, Butcher LM, Ambrose JC, Barrett JE, Lowe R, Rakyan VK, Iotchkova V, Frontini M, Downes K, Ouwehand WH, Laperle J, Jacques PÉ, Bourque G, Bergmann AK, Siebert R, Vellenga E, Saeed S, Matarese F, Martens JH, Stunnenberg HG, Teschendorff AE, Herrero J, Birney E, Dunham I, Beck S (2016). eFORGE: A Tool for Identifying Cell Type-Specific Signal in Epigenomic Data. Cell Reports 17(8):2137-2150. doi: 10.1016/j.celrep.2016.10.059 http://dx.doi.org/10.1016/j.celrep.2016.10.059
-
-Breeze CE, Reynolds AP, van Dongen J, Dunham I, Lazar J, Neph S, Vierstra J, Bourque G, Teschendorff AE, Stamatoyannopoulos JA, Beck S (2019). eFORGE v2.0: updated analysis of cell type-specific signal in epigenomic data. Bioinformatics doi: 10.1093/bioinformatics/btz456 https://doi.org/10.1093/bioinformatics/btz456
-
-Breeze, CE (2022). Cell Type-Specific Signal Analysis in Epigenome-Wide Association Studies. in Epigenome-Wide Association Studies: Methods and Protocols (ed. Guan, W.) 57-71 (Springer US). doi:10.1007/978-1-0716-1994-0_5 (bioRxiv preprint available at doi:10.1101/2021.05.21.445209) https://www.biorxiv.org/content/10.1101/2021.05.21.445209v1
-
-Breeze CE, Lazar J, Mercer T, Halow J, Washington I, Lee K, Ibarrientos S, Castillo A, Neri F, Haugen E, Rynes E, Reynolds A, Bates D, Diegel M, Dunn D, Kaul R, Sandstrom R, Meuleman W, Bender MA, Groudine M, Stamatoyannopoulos JA (2020). Atlas and developmental dynamics of mouse DNase I hypersensitive sites. bioRxiv, version 3. doi: 10.1101/2020.06.26.172718 https://www.biorxiv.org/content/10.1101/2020.06.26.172718v3
-
 ## Run your own analysis
 
 Put one full Illumina probe ID per line in `probes.txt`. At least five probes must remain after filtering. Choose a new output directory for each run.
@@ -91,3 +79,15 @@ Counts are unique probe positions in the full reference, before excluding the re
 | 5′ UTR | 1,654 | 3,993 | 11,636 | 17,283 |
 | Intergenic | 2,101 | 5,430 | 73,612 | 81,143 |
 | **Total** | **30,071** | **47,194** | **205,479** | **282,744** |
+
+## CITING eFORGE-320K
+
+If you use eFORGE-320K in your research, please cite the following publications:
+
+Breeze CE, Paul DS, van Dongen J, Butcher LM, Ambrose JC, Barrett JE, Lowe R, Rakyan VK, Iotchkova V, Frontini M, Downes K, Ouwehand WH, Laperle J, Jacques PÉ, Bourque G, Bergmann AK, Siebert R, Vellenga E, Saeed S, Matarese F, Martens JH, Stunnenberg HG, Teschendorff AE, Herrero J, Birney E, Dunham I, Beck S (2016). eFORGE: A Tool for Identifying Cell Type-Specific Signal in Epigenomic Data. Cell Reports 17(8):2137-2150. doi: 10.1016/j.celrep.2016.10.059 http://dx.doi.org/10.1016/j.celrep.2016.10.059
+
+Breeze CE, Reynolds AP, van Dongen J, Dunham I, Lazar J, Neph S, Vierstra J, Bourque G, Teschendorff AE, Stamatoyannopoulos JA, Beck S (2019). eFORGE v2.0: updated analysis of cell type-specific signal in epigenomic data. Bioinformatics doi: 10.1093/bioinformatics/btz456 https://doi.org/10.1093/bioinformatics/btz456
+
+Breeze, CE (2022). Cell Type-Specific Signal Analysis in Epigenome-Wide Association Studies. in Epigenome-Wide Association Studies: Methods and Protocols (ed. Guan, W.) 57-71 (Springer US). doi:10.1007/978-1-0716-1994-0_5 (bioRxiv preprint available at doi:10.1101/2021.05.21.445209) https://www.biorxiv.org/content/10.1101/2021.05.21.445209v1
+
+Breeze CE, Lazar J, Mercer T, Halow J, Washington I, Lee K, Ibarrientos S, Castillo A, Neri F, Haugen E, Rynes E, Reynolds A, Bates D, Diegel M, Dunn D, Kaul R, Sandstrom R, Meuleman W, Bender MA, Groudine M, Stamatoyannopoulos JA (2020). Atlas and developmental dynamics of mouse DNase I hypersensitive sites. bioRxiv, version 3. doi: 10.1101/2020.06.26.172718 https://www.biorxiv.org/content/10.1101/2020.06.26.172718v3
