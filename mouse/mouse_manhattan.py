@@ -472,10 +472,11 @@ def write_manhattan(result, path, label):
         bold=True,
         limit=(right - left) * 0.53,
     )
-    note = (
-        "Triangles indicate P = 0 at numerical or sampling precision. Check expected counts."
-        if zeros
-        else "Each point is one atlas profile. Group headings aid navigation only."
-    )
+    note = "Each point is one biosample."
+    if zeros:
+        note = (
+            "Triangles indicate P = 0 at numerical or sampling precision. "
+            "Check expected counts.  " + note
+        )
     text(right, 24, note, 12, _GRAY, anchor=1, limit=(right - left) * 0.44)
     _save_pdf(path, width, commands)

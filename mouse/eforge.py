@@ -562,12 +562,12 @@ a{color:#095a83}input{padding:8px;border:1px solid #bbcbd7;border-radius:6px;fon
 </style><main><header>eFORGE-320K &nbsp; / &nbsp; mm10</header>""")
         f.write(
             f"<h1>{heading}</h1><p><b>{found} of {a['samples']} profiles</b> with {method} q &lt;= 0.05"
-            f" &nbsp;·&nbsp; {a['retained']:,} retained probes &nbsp;·&nbsp; {a['universe_loci']:,} eligible loci"
+            f" &nbsp;·&nbsp; {a['retained']:,} retained probes &nbsp;·&nbsp; {a['universe_loci']:,} eligible cytosines"
             f" &nbsp;·&nbsp; {a['replicates']:,} matched sets</p>"
         )
         if a.get("probability_mode") == "v2":
             f.write(
-                "<p>eFORGE v2.0 background probability, with one added hit and six decimal places. "
+                "<p>eFORGE v2.0 background probability. "
                 "Expected counts show the unmodified mean across draws.</p>"
             )
         elif a.get("probability_mode") == "legacy":

@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import sqlite3
 import unittest
+import zlib
 from pathlib import Path
 import sys
 
@@ -85,10 +86,14 @@ class CitationTests(unittest.TestCase):
                 self.assertIn(f"{text}: {count}", " ".join(run.stdout.split()))
                 self.assertIn(f"{text}: <b>{count}</b>", page)
             audit = json.loads((Path(temp) / "results" / "run.json").read_text())
+            self.assertIn("282,744 eligible cytosines", page)
             self.assertEqual(audit["input_rows"], 195)
             self.assertEqual(audit["retained"], 176)
             self.assertEqual(len(audit["proximity_removed"]), 19)
             self.assertIn("14 samples at BY q <= 0.05", run.stdout)
+            chart, = (Path(temp) / "results").glob("*.chart.pdf")
+            stream = zlib.decompress(chart.read_bytes().split(b"stream\n", 1)[1])
+            self.assertIn(b"Each point is one biosample.", stream)
             with (Path(temp) / "results" / "results.tsv").open() as f:
                 rows = list(csv.DictReader(f, delimiter="\t"))
             self.assertEqual(len(rows), 197)
