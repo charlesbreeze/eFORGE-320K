@@ -184,7 +184,7 @@ def reference_info(db):
     return array_id, dataset_id, mapping_id, [s[:-1] for s in samples], meta
 
 
-def packed_bins(db, array_id, dataset_id, tests, universe, nsamples, width):
+def packed_bins(db, array_id, dataset_id, tests, universe, nsamples, width, *, positions=None):
     """Store 0/1 per sample in separate fixed-width lanes in a Python integer.
 
     Adding packed values then counts all samples at once. Width is chosen so a
@@ -213,7 +213,10 @@ def packed_bins(db, array_id, dataset_id, tests, universe, nsamples, width):
         if name in tests:
             test_groups[group] += 1
             test_bits[name] = bits
-        elif bits == zeros:
+            if positions is None:
+                continue
+            positions[group].append(len(pools[group]))
+        if bits == zeros:
             pools[group].append(0)
         else:
             data[::width] = bits.encode("ascii").translate(BIT_BYTES)
@@ -223,8 +226,52 @@ def packed_bins(db, array_id, dataset_id, tests, universe, nsamples, width):
     return pools, test_groups, test_bits
 
 
+def perl_draw_counts(pools, positions, reps, seed):
+    """Self-excluding independent draws, with the per-replicate SQL IN semantics of Perl.
+
+    Reproducible traversal by sorted bin and canonical probe ID replaces Perl
+    hash iteration. Every index is a distinct probe, even for equal bitstrings.
+    One bit per replicate tracks each control drawn in the current bin.
+    """
+    if not 0 <= seed < 2**32:
+        raise ValueError("Seed must be an unsigned 32-bit integer")
+    state = (seed << 16) | 0x330E
+    mask, scale = 2**48 - 1, 2.0**-48
+    totals, sizes = [0] * reps, [0] * reps
+    for group, targets in sorted(positions.items()):
+        pool = pools[group]
+        size = len(pool)
+        if size < 2:
+            raise ValueError(f"No other eligible probe in bin {'/'.join(group)}")
+        # Byte array indexed by (pool position, replicate); cap scratch
+        # memory for very large runs by using a sparse set when appropriate.
+        stride = (reps + 7) // 8
+        seen = bytearray(size * stride) if len(targets) > 1 and size * stride <= 64000000 else None
+        sparse = set() if len(targets) > 1 and seen is None else None
+        for i in targets:
+            for rep in range(reps):
+                while True:
+                    state = (0x5DEECE66D * state + 11) & mask
+                    j = int((state * scale) * size)
+                    if j != i:
+                        break
+                if seen is not None:
+                    offset, bit = j * stride + (rep >> 3), 1 << (rep & 7)
+                    if seen[offset] & bit:
+                        continue
+                    seen[offset] |= bit
+                elif sparse is not None:
+                    tag = j * reps + rep
+                    if tag in sparse:
+                        continue
+                    sparse.add(tag)
+                totals[rep] += pool[j]
+                sizes[rep] += 1
+    return totals, sizes
+
+
 def draw_counts(pools, needed, reps, seed):
-    """Use the same bin order, drand48 seed and partial Fisher-Yates swaps as Perl."""
+    """Previous mouse rule. Partial Fisher-Yates draws from non-input controls."""
     if not 0 <= seed < 2**32:
         raise ValueError("Seed must be an unsigned 32-bit integer")
     state = (seed << 16) | 0x330E
@@ -391,10 +438,13 @@ def analyze(
     minimum=5,
     correction="BY",
     probability_mode="v2",
+    sampling="perl-v2",
     on_filter=None,
     progress=None,
 ):
     """Analyze an iterable of probe IDs or (chromosome, one-based position) tuples."""
+    if sampling not in ("perl-v2", "equal-size"):
+        raise ValueError("Choose perl-v2 or equal-size for sampling")
     correction = correction.upper()
     if correction not in ("BH", "BY"):
         raise ValueError("Choose BH or BY for correction")
@@ -447,10 +497,21 @@ def analyze(
         if on_filter is not None:
             on_filter(filtering)
         width = 1 if n < 256 else 2 if n < 65536 else 4
-        pools, needed, test_bits = packed_bins(db, aid, did, tests, universe, m, width)
+        positions = defaultdict(list) if sampling == "perl-v2" else None
+        pools, needed, test_bits = packed_bins(
+            db, aid, did, tests, universe, m, width, positions=positions
+        )
     if progress:
         progress(f"Running the analysis with {n:,} DMPs...")
-    counts = draw_counts(pools, needed, reps, seed)
+    if positions is not None:
+        counts, sizes = perl_draw_counts(pools, positions, reps, seed)
+    else:
+        counts = draw_counts(pools, needed, reps, seed)
+        sizes = [n] * reps
+    trials = sum(sizes)
+    if progress:
+        progress(f"Background sampling: {sampling}. {trials:,} controls counted across "
+                 f"{reps:,} sets. {sum(v < n for v in sizes):,} sets smaller than the input.")
     if progress:
         progress("All repetitions done.")
         progress("Calculating p-values...")
@@ -459,7 +520,9 @@ def analyze(
         zip(*(decoder.unpack(x.to_bytes(decoder.size, "little")) for x in counts))
     )
     groups = [
-        {"gene": g, "cgi": c, "tested": needed[g, c], "available": len(pools[g, c])}
+        {"gene": g, "cgi": c, "tested": needed[g, c],
+         "bin_size": len(pools[g, c]) + (needed[g, c] if positions is None else 0),
+         "available": len(pools[g, c]) - int(positions is not None and needed[g, c] > 0)}
         for g, c in sorted(set(needed) | set(pools))
     ]
     del pools
@@ -478,7 +541,7 @@ def analyze(
         total = sum(bg)
         mean = total / reps
         sd = math.sqrt(math.fsum((x - mean) ** 2 for x in bg) / reps)
-        prob = background_probability(total, reps * n, probability_mode)
+        prob = background_probability(total, trials, probability_mode)
         p = profile_pvalue(k, n, prob, depletion, probability_mode)
         rows.append(
             dict(
@@ -512,7 +575,12 @@ def analyze(
         tail_method="perl-order"
         if probability_mode == "v2" and n <= PERL_ORDER_LIMIT
         else "recurrence",
-        background_trials=reps * n,
+        sampling=sampling,
+        background_trials=trials,
+        background_draws=n * reps,
+        repeated_draws_collapsed=n * reps - trials,
+        smaller_sets=sum(v < n for v in sizes),
+        background_set_sizes=sizes,
         seed=seed,
         replicates=reps,
         test="depletion" if depletion else "enrichment",
@@ -531,7 +599,7 @@ def analyze(
         source_sha256={k: v["sha256"] for k, v in meta.get("inputs", {}).items()},
         unknown_or_excluded=unknown,
         matching_bins=groups,
-        universe_loci=n + sum(g["available"] for g in groups),
+        universe_loci=sum(g["bin_size"] for g in groups),
         zero_pvalue_samples=[r["File"] for r in rows if r["Pvalue"] == 0],
     )
     return Result(rows, background, audit)
@@ -565,6 +633,8 @@ a{color:#095a83}input{padding:8px;border:1px solid #bbcbd7;border-radius:6px;fon
             f" &nbsp;·&nbsp; {a['retained']:,} retained probes &nbsp;·&nbsp; {a['universe_loci']:,} eligible cytosines"
             f" &nbsp;·&nbsp; {a['replicates']:,} matched sets</p>"
         )
+        f.write(f"<p>Background sampling: {a['sampling']} · {a['smaller_sets']:,} sets smaller "
+                f"than the input · {a['background_trials']:,} probe counts across all sets.</p>")
         if a.get("probability_mode") == "v2":
             f.write(
                 "<p>eFORGE v2.0 background probability. "
@@ -778,6 +848,12 @@ def main(argv=None):
         help="v2 adds one background hit and rounds to six decimal places. "
         "legacy reproduces the previous raw fraction.",
     )
+    ap.add_argument(
+        "--sampling", choices=("perl-v2", "equal-size"), default="perl-v2",
+        help="perl-v2 excludes each probe only from its own draw and counts duplicate "
+        "controls once per set (default). equal-size reproduces the previous mouse "
+        "rule excluding all retained probes and drawing without replacement.",
+    )
     ap.add_argument("--reps", type=int, default=1000)
     ap.add_argument(
         "--seed", type=int, default=DEFAULT_SEED, help=f"Default: {DEFAULT_SEED}"
@@ -836,6 +912,7 @@ def main(argv=None):
             minimum=args.min_num_probes,
             correction=args.correction,
             probability_mode=args.probability_mode,
+            sampling=args.sampling,
         )
         out.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=out.parent) as temp:

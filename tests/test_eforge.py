@@ -87,6 +87,10 @@ class CitationTests(unittest.TestCase):
                 self.assertIn(f"{text}: <b>{count}</b>", page)
             audit = json.loads((Path(temp) / "results" / "run.json").read_text())
             self.assertIn("282,744 eligible cytosines", page)
+            self.assertEqual(audit["sampling"], "perl-v2")
+            self.assertEqual(audit["background_trials"], sum(audit["background_set_sizes"]))
+            self.assertEqual(audit["repeated_draws_collapsed"], 79)
+            self.assertEqual(audit["background_draws"], 176000)
             self.assertEqual(audit["input_rows"], 195)
             self.assertEqual(audit["retained"], 176)
             self.assertEqual(len(audit["proximity_removed"]), 19)
@@ -151,7 +155,28 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(unmatched, 2)
         self.assertEqual(len(values) - unmatched - len(ids), 3)
 
-    def test_only_retained_probes_are_excluded(self):
+    def test_perl_sampler(self):
+        from collections import defaultdict
+        key = ("Body", "Island")
+        positions = defaultdict(list)
+        pools, needed, _ = eforge.packed_bins(
+            self.db, 1, 1, {"a", "c"}, None, 2, 1, positions=positions
+        )
+        self.assertEqual(positions[key], [0, 2])
+        self.assertEqual(len(pools[key]), 3)
+        # Two input probes in a two-probe bin must swap, never self-match.
+        self.assertEqual(eforge.perl_draw_counts({key: [1, 2]}, {key: [0]}, 12, 3),
+                         ([2] * 12, [1] * 12))
+        self.assertEqual(eforge.perl_draw_counts({key: [1, 2]}, {key: [0, 1]}, 12, 3),
+                         ([3] * 12, [2] * 12))
+        # Identical bitstrings at distinct targets must stay distinct.
+        x, sizes = eforge.perl_draw_counts({key: [1] * 4}, {key: [0, 1]}, 100, 3)
+        self.assertEqual(x, sizes)
+        self.assertEqual(set(sizes), {1, 2})
+        with self.assertRaisesRegex(ValueError, "No other eligible probe"):
+            eforge.perl_draw_counts({key: [1]}, {key: [0]}, 2, 3)
+
+    def test_equal_size_only_retained_probes_are_excluded(self):
         pools, needed, bits = eforge.packed_bins(self.db, 1, 1, {"a", "c"}, None, 2, 1)
         self.assertEqual(bits, {"a": "01", "c": "11"})
         self.assertEqual(pools[("Body", "Island")], [0])

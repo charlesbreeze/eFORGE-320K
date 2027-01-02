@@ -16,7 +16,7 @@ python3 --version
 python3 mouse/eforge.py liver_hypomethylated_tDMPs_limma_BH_adjP_lt_1e-30_generated_from_Wanding_Zhou_et_al_Cell_Genomics_2022_GSE184410.txt --out liver_results
 ```
 
-**Expected result.** Of 195 input probes, all 195 are recognized and unique. The 1 kb filter removes 19 and retains 176 for analysis. The terminal shows timestamped progress. The probe summary, HTML report and `run.json` show every step. Repeated IDs and aliases of the same position count as duplicates. Unknown or excluded rows are counted separately. With the default seed and 1,000 replicates, 14 of 197 profiles pass BY q ≤ 0.05. All 14 are liver profiles (`mLiver`). The leading profile, `mLiver-DS14605`, has 68 overlaps versus 18.429 expected. Open `liver_results/results.html` for the ranked results and Manhattan plot PDF.
+**Expected result.** Of 195 input probes, all 195 are recognized and unique. The 1 kb filter removes 19 and retains 176 for analysis. The terminal shows timestamped progress. The probe summary, HTML report and `run.json` show every step. Repeated IDs and aliases of the same position count as duplicates. Unknown or excluded rows are counted separately. With the default seed and 1,000 replicates, 14 of 197 profiles pass BY q ≤ 0.05. All 14 are liver profiles (`mLiver`). The leading profile, `mLiver-DS14605`, has 68 overlaps versus 18.336 expected. Open `liver_results/results.html` for the ranked results and Manhattan plot PDF.
 
 The program automatically reads `build/mouse/eforge_1.2.db` (150 MiB unpacked). It stores precomputed overlaps for 282,744 probe positions across all 197 profiles, so you do not need the original DNase files. [SHA-256 checksum](https://raw.githubusercontent.com/charlesbreeze/eFORGE-320K/main/dist/eFORGE-320K-hpc.tar.gz.sha256)
 
@@ -73,13 +73,17 @@ python3 mouse/build_320.py --inputs inputs --out build/rebuilt
 
 Each genomic position counts once. eFORGE skips probes within 1,000 bp of a retained probe. Use `--noproxy` to disable this distance filter.
 
-The full reference contains 282,744 unique probe positions. Each of 1,000 background sets matches the retained counts in 21 bins defined by RefSeq gene region and island context. Sampling excludes retained probes and proceeds without replacement within a set.  
+The full reference contains 282,744 unique probe positions. The default `--sampling perl-v2` follows [human eFORGE v2.0](https://github.com/charlesbreeze/eFORGE/blob/eforge.v2.0/eForge/eForge.pm). In each of 1,000 replicates, every retained probe gets one independent draw from the same RefSeq gene region and island context bin. It cannot draw itself. It can draw another input probe in that bin. Repeated selections of the same control count once per replicate, so a replicate may contain fewer distinct controls than the input. A control can be used again in any later replicate.
 
-For each profile, eFORGE adds one to the total background hits, divides by the total background probes drawn and rounds to six decimals for a one-sided binomial test. Benjamini–Yekutieli correction is applied across the 197 profiles. Use `--correction BH` for Benjamini–Hochberg or `--help` for other options.
+The denominator is the sum of the distinct control counts across replicates. `run.json` records all set sizes, duplicate draws, eligible bin sizes and the sampling rule. Probe order is deterministic within each bin. Matching Perl numerically also requires the same seed, target order, bin order and data. A bin with only the probe being matched triggers an error.
+
+For analyses done with the earlier mouse rule, specify `--sampling equal-size`. This excludes all retained probes and draws without replacement within each replicate. It requires enough non-input controls in every used bin. The sampling switch is independent of `--probability-mode`.
+
+For each profile, eFORGE adds one to the total background hits, divides by the denominator above and rounds to six decimals for a one-sided binomial test. Benjamini–Yekutieli correction is applied across the 197 profiles. Use `--correction BH` for Benjamini–Hochberg or `--help` for other options.
 
 ## Background bin sizes
 
-Counts are unique probe positions in the full reference, before excluding the retained probes for a run. Shore and shelf form a single matching category.
+Counts are unique probe positions in the full reference, before any run-specific filtering. Shore and shelf form a single matching category.
 
 | RefSeq gene region | Island | Shore + shelf | Open sea | Total |
 |:---|---:|---:|---:|---:|
