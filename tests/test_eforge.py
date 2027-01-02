@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "mouse"))
 import eforge
 
 
-EXAMPLE = "liver_tDMPs_generated_from_Wanding_Zhou_et_al_Cell_Genomics_2022_GSE184410.txt"
+EXAMPLE = "liver_hypomethylated_tDMPs_generated_from_Wanding_Zhou_et_al_Cell_Genomics_2022_GSE184410.txt"
 
 class CitationTests(unittest.TestCase):
     def test_citations_match_readme(self):
