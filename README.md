@@ -91,3 +91,5 @@ If you use eFORGE-320K in your research, please cite the [following publications
 - Breeze, CE (2022). Cell Type-Specific Signal Analysis in Epigenome-Wide Association Studies. in Epigenome-Wide Association Studies: Methods and Protocols (ed. Guan, W.) 57-71 (Springer US). doi:10.1007/978-1-0716-1994-0_5 (bioRxiv preprint available at doi:10.1101/2021.05.21.445209) https://www.biorxiv.org/content/10.1101/2021.05.21.445209v1
 
 - Breeze CE, Lazar J, Mercer T, Halow J, Washington I, Lee K, Ibarrientos S, Castillo A, Neri F, Haugen E, Rynes E, Reynolds A, Bates D, Diegel M, Dunn D, Kaul R, Sandstrom R, Meuleman W, Bender MA, Groudine M, Stamatoyannopoulos JA (2020). Atlas and developmental dynamics of mouse DNase I hypersensitive sites. bioRxiv, version 3. doi: 10.1101/2020.06.26.172718 https://www.biorxiv.org/content/10.1101/2020.06.26.172718v3
+
+**[Download all references in BibTeX format](https://raw.githubusercontent.com/charlesbreeze/eFORGE-320K/main/CITATIONS.bib)**
