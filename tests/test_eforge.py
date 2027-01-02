@@ -1,6 +1,8 @@
 """Offline unit tests with synthetic probe IDs. No reference download required."""
 
 import math
+import subprocess
+import tempfile
 import sqlite3
 import unittest
 from pathlib import Path
@@ -8,6 +10,33 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "mouse"))
 import eforge
+
+
+class CitationTests(unittest.TestCase):
+    def test_citations_match_readme(self):
+        root = Path(__file__).resolve().parents[1]
+        refs = (root / "CITATIONS.txt").read_text(encoding="utf-8").split("\n\n", 1)[1]
+        self.assertIn(refs, (root / "README.md").read_text(encoding="utf-8"))
+        self.assertEqual(refs.count("\n\nBreeze"), 4)
+        self.assertIn("2020.06.26.172718v3", refs)
+
+    def test_packaged_example_citations(self):
+        root = Path(__file__).resolve().parents[1]
+        if not (root / "example.txt").is_file() or not (eforge.DEFAULT_REFERENCE / "eforge_1.2.db").is_file():
+            self.skipTest("Requires the HPC example and database")
+        with tempfile.TemporaryDirectory() as temp:
+            run = subprocess.run(
+                [sys.executable, str(root / "mouse" / "eforge.py"), str(root / "example.txt"),
+                 "--reps", "10", "--out", "results"],
+                cwd=temp, capture_output=True, text=True, check=True,
+            )
+            cited = Path(temp) / "results" / "CITATIONS.txt"
+            self.assertEqual(cited.read_bytes(), (root / "CITATIONS.txt").read_bytes())
+            self.assertIn("Thank you for using eFORGE-320K.", run.stdout)
+            self.assertIn("CITATIONS.txt", run.stdout)
+            for doi in ("10.1016/j.celrep.2016.10.059", "10.1093/bioinformatics/btz456",
+                        "10.1007/978-1-0716-1994-0_5", "10.1101/2020.06.26.172718v3"):
+                self.assertIn(doi, run.stdout)
 
 
 class ProbeTests(unittest.TestCase):

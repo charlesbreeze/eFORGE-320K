@@ -23,4 +23,5 @@ results*/
 *.ipynb
 *.html
 *.txt
+!/CITATIONS.txt
 .env*

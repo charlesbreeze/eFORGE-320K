@@ -10,6 +10,7 @@ import html
 import json
 import math
 import re
+import shutil
 import sqlite3
 import struct
 import sys
@@ -577,7 +578,7 @@ r.hidden=!(r.cells[1].textContent+' '+r.cells[2].textContent).toLowerCase().incl
 
 
 def write_results(result, path, label, *, title=None):
-    """Save tables, audit, classic Manhattan PDF and linked offline HTML."""
+    """Save tables, audit, citations, classic Manhattan PDF and linked offline HTML."""
     if __package__:
         from .mouse_manhattan import write_manhattan
     else:
@@ -633,9 +634,43 @@ def write_results(result, path, label, *, title=None):
         w.writeheader()
         for r in sorted(result.rows, key=lambda row: row["Pvalue"]):
             w.writerow({**r, "Zscore": "NA" if r["Zscore"] is None else r["Zscore"]})
+    shutil.copyfile(Path(__file__).resolve().parents[1] / "CITATIONS.txt", path / "CITATIONS.txt")
     write_manhattan(result, pdf, title or label)
     html_report(result, label, path / "results.html", pdf.name)
     return pdf
+
+
+def print_citations(out):
+    print(f"""
+================================================================
+Thank you for using eFORGE-320K.
+
+If you use eFORGE-320K in your research, please cite:
+
+Breeze CE et al. (2016).
+eFORGE: A Tool for Identifying Cell Type-Specific Signal in Epigenomic Data.
+Cell Reports 17(8):2137-2150.
+https://doi.org/10.1016/j.celrep.2016.10.059
+
+Breeze CE et al. (2019).
+eFORGE v2.0: updated analysis of cell type-specific signal in epigenomic data.
+Bioinformatics 35(22):4767-4769.
+https://doi.org/10.1093/bioinformatics/btz456
+
+Breeze CE (2022).
+Cell Type-Specific Signal Analysis in Epigenome-Wide Association Studies.
+In: Epigenome-Wide Association Studies: Methods and Protocols
+(ed. Guan, W.), 57-71 (Springer US).
+https://doi.org/10.1007/978-1-0716-1994-0_5
+Preprint: https://www.biorxiv.org/content/10.1101/2021.05.21.445209v1
+
+Breeze CE et al. (2020).
+Atlas and developmental dynamics of mouse DNase I hypersensitive sites.
+bioRxiv, version 3. doi: 10.1101/2020.06.26.172718
+https://www.biorxiv.org/content/10.1101/2020.06.26.172718v3
+
+Full references: {out / 'CITATIONS.txt'}
+================================================================""")
 
 
 def main(argv=None):
@@ -771,6 +806,7 @@ def main(argv=None):
         f"Results: {out / 'results.html'}"
     )
     print(f"Manhattan plot: {out / pdf.name}")
+    print_citations(out)
 
 
 if __name__ == "__main__":
