@@ -16,9 +16,23 @@ class CitationTests(unittest.TestCase):
     def test_citations_match_readme(self):
         root = Path(__file__).resolve().parents[1]
         refs = (root / "CITATIONS.txt").read_text(encoding="utf-8").split("\n\n", 1)[1]
-        self.assertIn(refs, (root / "README.md").read_text(encoding="utf-8"))
-        self.assertEqual(refs.count("\n\nBreeze"), 4)
+        readme = (root / "README.md").read_text(encoding="utf-8")
+        citations = readme.rsplit("## CITING ", 1)[1]
+        self.assertIn("(CITATIONS.bib", citations)
+        papers = refs.strip().split("\n\n")[1:]
+        self.assertEqual(len(papers), 4)
+        bullets = [line for line in citations.splitlines() if line.startswith("- ")]
+        self.assertEqual(bullets, ["- " + paper for paper in papers])
         self.assertIn("2020.06.26.172718v3", refs)
+
+    def test_bibtex_references(self):
+        root = Path(__file__).resolve().parents[1]
+        bib = (root / "CITATIONS.bib").read_text(encoding="utf-8")
+        self.assertEqual(sum(line.startswith("@") for line in bib.splitlines()), 4)
+        for doi in ("10.1016/j.celrep.2016.10.059", "10.1093/bioinformatics/btz456",
+                    "10.1007/978-1-0716-1994-0_5", "10.1101/2020.06.26.172718"):
+            self.assertIn("{" + doi + "}", bib)
+        self.assertIn("2020.06.26.172718v3", bib)
 
     def test_packaged_example_citations(self):
         root = Path(__file__).resolve().parents[1]
