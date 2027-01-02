@@ -15,6 +15,7 @@ import sqlite3
 import struct
 import sys
 import tempfile
+import time
 from collections import Counter, defaultdict
 from contextlib import closing
 from dataclasses import dataclass
@@ -71,7 +72,14 @@ def read_input(path, fmt="probeid"):
 
 
 def identify(db, values, array_id, mapping_id):
+    ids, unknown, _ = identify_rows(db, values, array_id, mapping_id)
+    return ids, unknown
+
+
+def identify_rows(db, values, array_id, mapping_id):
+    """Count unmatched rows separately from repeated recognized positions."""
     ids, unknown = set(), set()
+    unmatched = 0
     for value in values:
         if isinstance(value, tuple):
             row = db.execute(
@@ -95,8 +103,30 @@ def identify(db, values, array_id, mapping_id):
         if row:
             ids.add(row[0])
         else:
+            unmatched += 1
             unknown.add(raw)
-    return ids, sorted(unknown)
+    return ids, sorted(unknown), unmatched
+
+
+def probe_summary(audit):
+    """Return the same probe counts for the terminal and HTML report."""
+    distance = audit["proximity_bp"]
+    label = (f"Filtered for proximity to other probes ({distance:,} bp)"
+             if distance else "Filtered for proximity to other probes (disabled)")
+    return [
+        ("Input probes supplied", audit["input_rows"]),
+        ("Unknown or excluded input rows", audit["unknown_or_excluded_rows"]),
+        ("Duplicate probes removed", audit["duplicates_removed"]),
+        ("Unique probes recognized on Mammal320K", audit["unique_recognized"]),
+        (label, len(audit["proximity_removed"])),
+        ("Probes retained for analysis", audit["retained"]),
+    ]
+
+
+def format_probe_summary(audit):
+    rows = probe_summary(audit)
+    width = max(len(label) for label, _ in rows) + 2
+    return "\n".join(f"{label + ':':<{width}}{count:>7,}" for label, count in rows)
 
 
 def filter_neighbours(db, ids, array_id):
@@ -361,6 +391,8 @@ def analyze(
     minimum=5,
     correction="BY",
     probability_mode="v2",
+    on_filter=None,
+    progress=None,
 ):
     """Analyze an iterable of probe IDs or (chromosome, one-based position) tuples."""
     correction = correction.upper()
@@ -380,7 +412,8 @@ def analyze(
     with closing(sqlite3.connect(dbpath.as_uri() + "?mode=ro", uri=True)) as db:
         aid, did, mid, samples, meta = reference_info(db)
         inputs = list(values)
-        tests, unknown = identify(db, inputs, aid, mid)
+        tests, unknown, unmatched = identify_rows(db, inputs, aid, mid)
+        recognized = len(tests)
         if universe is not None:
             universe, unavailable = identify(db, universe, aid, mid)
             if unavailable:
@@ -391,17 +424,36 @@ def analyze(
                 raise ValueError(
                     f"{len(tests - universe)} input sites outside the supplied universe"
                 )
+        if progress:
+            progress("Applying proximity filter... (Distance-based: 1 kb, Mammal320K)"
+                     if proximity else "Proximity filter disabled.")
         removed = filter_neighbours(db, tests, aid) if proximity else {}
         tests.difference_update(removed)
         n, m = len(tests), len(samples)
+        filtering = dict(
+            input_rows=len(inputs),
+            unknown_or_excluded_rows=unmatched,
+            duplicates_removed=len(inputs) - unmatched - recognized,
+            unique_recognized=recognized,
+            proximity_removed=removed,
+            proximity_bp=1000 if proximity else 0,
+            retained=n,
+        )
         if n < minimum:
             raise ValueError(
-                f"Only {n} eligible sites after filtering (minimum {minimum}). "
-                f"{len(unknown)} unknown or excluded, {len(removed)} filtered for proximity to other probes."
+                f"Only {n} eligible sites after filtering (minimum {minimum}).\n"
+                + format_probe_summary(filtering)
             )
+        if on_filter is not None:
+            on_filter(filtering)
         width = 1 if n < 256 else 2 if n < 65536 else 4
         pools, needed, test_bits = packed_bins(db, aid, did, tests, universe, m, width)
+    if progress:
+        progress(f"Running the analysis with {n:,} DMPs...")
     counts = draw_counts(pools, needed, reps, seed)
+    if progress:
+        progress("All repetitions done.")
+        progress("Calculating p-values...")
     decoder = struct.Struct("<" + str(m) + {1: "B", 2: "H", 4: "I"}[width])
     by_sample = list(
         zip(*(decoder.unpack(x.to_bytes(decoder.size, "little")) for x in counts))
@@ -464,8 +516,7 @@ def analyze(
         seed=seed,
         replicates=reps,
         test="depletion" if depletion else "enrichment",
-        input_rows=len(inputs),
-        retained=n,
+        **filtering,
         matching_policy="Probe position, gene region and island context",
         name_warnings=[
             "Use a full probe ID to distinguish cg36065940_TC21 and cg36065940_BC21. The short ID refers to the former."
@@ -476,11 +527,9 @@ def analyze(
         samples=m,
         reference_built=meta.get("built_utc"),
         assembly="mm10",
-        proximity_bp=1000 if proximity else 0,
         include_flagged=meta.get("include_manufacturer_flagged"),
         source_sha256={k: v["sha256"] for k, v in meta.get("inputs", {}).items()},
         unknown_or_excluded=unknown,
-        proximity_removed=removed,
         matching_bins=groups,
         universe_loci=n + sum(g["available"] for g in groups),
         zero_pvalue_samples=[r["File"] for r in rows if r["Pvalue"] == 0],
@@ -529,10 +578,12 @@ a{color:#095a83}input{padding:8px;border:1px solid #bbcbd7;border-radius:6px;fon
             f.write(
                 f'<p><a href="{quote(pdf_name)}"><b>Open the tissue and cell-type Manhattan plot (PDF)</b></a></p>'
             )
+        f.write('<section aria-label="Probe filtering"><h2>Probe filtering</h2>')
+        for text, count in probe_summary(a):
+            f.write(f"<div>{html.escape(text)}: <b>{count:,}</b></div>")
         f.write(
-            f"<p>{len(a['unknown_or_excluded'])} distinct unknown or excluded IDs. "
-            f"{len(a['proximity_removed'])} filtered for proximity to other probes. "
-            'See <a href="run.json">run details</a> or <a href="results.tsv">download full results</a>.</p>'
+            '</section><p>See <a href="run.json">run details</a> or '
+            '<a href="results.tsv">download full results</a>.</p>'
         )
         if a["zero_pvalue_samples"]:
             f.write(
@@ -578,7 +629,7 @@ r.hidden=!(r.cells[1].textContent+' '+r.cells[2].textContent).toLowerCase().incl
         )
 
 
-def write_results(result, path, label, *, title=None):
+def write_results(result, path, label, *, title=None, progress=None):
     """Save tables, audit, citations, classic Manhattan PDF and linked offline HTML."""
     if __package__:
         from .mouse_manhattan import write_manhattan
@@ -638,7 +689,11 @@ def write_results(result, path, label, *, title=None):
     package_root = Path(__file__).resolve().parents[1]
     for filename in ("CITATIONS.txt", "CITATIONS.bib"):
         shutil.copyfile(package_root / filename, path / filename)
+    if progress:
+        progress("Charting against the mouse DHS atlas (Manhattan PDF)...")
     write_manhattan(result, pdf, title or label)
+    if progress:
+        progress("Making the interactive HTML table...")
     html_report(result, label, path / "results.html", pdf.name)
     return pdf
 
@@ -755,9 +810,24 @@ def main(argv=None):
             if file
             else [x.strip() for x in args.probes.split(",") if x.strip()]
         )
+
+        def log(message):
+            print(f"[{time.ctime()}] {message}", flush=True)
+
+        def report_filtering(audit):
+            name = args.label or (file.name if file else "Unnamed")
+            log(f"For {name}, {audit['input_rows']:,} DMPs provided, "
+                  f"{audit['retained']:,} retained.")
+            print(indent(format_probe_summary(audit), "    "))
+            log("Loading the Mammal320K background...")
+
+        log(f"SQLite version: {sqlite3.sqlite_version}")
+        log("Processing input...")
         result = analyze(
             values,
             args.reference,
+            on_filter=report_filtering,
+            progress=log,
             reps=args.reps,
             seed=args.seed,
             depletion=args.depletion,
@@ -772,8 +842,10 @@ def main(argv=None):
             stage = Path(temp) / "results"
             stage.mkdir()
             title = args.label or (file.name if file else label)
-            pdf = write_results(result, stage, label, title=title)
+            log("Writing results and background tables...")
+            pdf = write_results(result, stage, label, title=title, progress=log)
             if args.plot:
+                log("Generating additional ranked plots...")
                 if __package__:
                     from .plot_results import main as plot
                 else:
@@ -794,11 +866,8 @@ def main(argv=None):
     except (OSError, sqlite3.Error, ValueError, ImportError) as exc:
         ap.error(str(exc))
     audit = result.audit
-    print(
-        f"{audit['retained']} unique probes retained, {len(audit['proximity_removed'])} filtered for proximity to other probes, "
-        f"{len(audit['unknown_or_excluded'])} unknown or excluded. "
-        f"{audit['samples']} samples, {args.reps} replicates, seed {args.seed}."
-    )
+    log("Done.")
+    print(f"\n{audit['samples']} samples, {args.reps} replicates, seed {args.seed}.")
     if audit["zero_pvalue_samples"]:
         print(
             "Some tail probabilities are zero at numerical or sampling precision. "

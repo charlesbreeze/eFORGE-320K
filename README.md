@@ -16,7 +16,7 @@ python3 --version
 python3 mouse/eforge.py liver_hypomethylated_tDMPs_limma_BH_adjP_lt_1e-30_generated_from_Wanding_Zhou_et_al_Cell_Genomics_2022_GSE184410.txt --out liver_results
 ```
 
-**Expected result.** The 1 kb filter removes 19 probes and retains 176. With the default seed and 1,000 replicates, 14 of 197 profiles pass BY q ≤ 0.05. All 14 are liver profiles (`mLiver`). The leading profile, `mLiver-DS14605`, has 68 overlaps versus 18.429 expected. Open `liver_results/results.html` for the ranked results and Manhattan plot PDF.
+**Expected result.** Of 195 input probes, all 195 are recognized and unique. The 1 kb filter removes 19 and retains 176 for analysis. The terminal shows timestamped progress. The probe summary, HTML report and `run.json` show every step. Repeated IDs and aliases of the same position count as duplicates. Unknown or excluded rows are counted separately. With the default seed and 1,000 replicates, 14 of 197 profiles pass BY q ≤ 0.05. All 14 are liver profiles (`mLiver`). The leading profile, `mLiver-DS14605`, has 68 overlaps versus 18.429 expected. Open `liver_results/results.html` for the ranked results and Manhattan plot PDF.
 
 The program automatically reads `build/mouse/eforge_1.2.db` (150 MiB unpacked). It stores precomputed overlaps for 282,744 probe positions across all 197 profiles, so you do not need the original DNase files. [SHA-256 checksum](https://raw.githubusercontent.com/charlesbreeze/eFORGE-320K/main/dist/eFORGE-320K-hpc.tar.gz.sha256)
 

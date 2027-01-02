@@ -67,7 +67,23 @@ class CitationTests(unittest.TestCase):
                  "--out", "results"],
                 cwd=temp, capture_output=True, text=True, check=True,
             )
-            self.assertIn("176 unique probes retained, 19 filtered for proximity to other probes, 0 unknown or excluded.", run.stdout)
+            self.assertIn("195 DMPs provided, 176 retained.", run.stdout)
+            self.assertIn("Running the analysis with 176 DMPs...", run.stdout)
+            stages = ["SQLite version:", "Processing input...", "Applying proximity filter...",
+                      "Loading the ", "Running the analysis", "All repetitions done.",
+                      "Calculating p-values...", "Writing results and background tables...",
+                      "Charting against", "Making the interactive HTML table...", "Done."]
+            offsets = [run.stdout.index(message) for message in stages]
+            self.assertEqual(offsets, sorted(offsets))
+            page = (Path(temp) / "results" / "results.html").read_text()
+            for text, count in [
+                ("Input probes supplied", 195), ("Unknown or excluded input rows", 0),
+                ("Duplicate probes removed", 0), ("Unique probes recognized on Mammal320K", 195),
+                ("Filtered for proximity to other probes (1,000 bp)", 19),
+                ("Probes retained for analysis", 176),
+            ]:
+                self.assertIn(f"{text}: {count}", " ".join(run.stdout.split()))
+                self.assertIn(f"{text}: <b>{count}</b>", page)
             audit = json.loads((Path(temp) / "results" / "run.json").read_text())
             self.assertEqual(audit["input_rows"], 195)
             self.assertEqual(audit["retained"], 176)
@@ -121,6 +137,14 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(unknown, ["unknown"])
         self.assertEqual(probes, {"a", "b", "c"})
         self.assertEqual(eforge.filter_neighbours(self.db, probes, 1), {"b": "a"})
+
+    def test_duplicate_aliases_and_unknown_rows(self):
+        values = ["a_1", "a_2", "a_1", ("chr1", 1), "b", "c", "bad", "bad"]
+        ids, unknown, unmatched = eforge.identify_rows(self.db, values, 1, 1)
+        self.assertEqual(ids, {"a", "b", "c"})
+        self.assertEqual(unknown, ["bad"])
+        self.assertEqual(unmatched, 2)
+        self.assertEqual(len(values) - unmatched - len(ids), 3)
 
     def test_only_retained_probes_are_excluded(self):
         pools, needed, bits = eforge.packed_bins(self.db, 1, 1, {"a", "c"}, None, 2, 1)
