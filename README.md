@@ -1,6 +1,6 @@
 # eFORGE-320K
 
-[eFORGE](https://github.com/charlesbreeze/eFORGE) tests whether a list of DNA methylation probes overlaps DNase I hypersensitive sites more often than expected by chance. This Python version for the Horvath MammalMethyl 320K array compares your probes with matched background sets across 197 mouse tissue and cell profiles (mm10).
+[eFORGE](https://github.com/charlesbreeze/eFORGE) tests whether a list of DNA methylation probes overlaps DNase I hypersensitive sites more often than expected by chance. This Python version supports the [Mammal320K array](https://clockfoundation.org/horvath-mammalian-array/) (HorvathMammalMethylChip320). It compares your probes with matched background sets across 197 mouse tissue and cell profiles (mm10).
 
 ## HPC quick start (SQLite database included)
 
@@ -82,7 +82,7 @@ Counts are unique probe positions in the full reference, before excluding the re
 
 ## CITING eFORGE-320K
 
-If you use eFORGE-320K in your research, please cite the [following publications](CITATIONS.bib "BibTeX"):
+If you use eFORGE-320K in your research, please cite the [following works](CITATIONS.bib "BibTeX"):
 
 - Breeze CE, Paul DS, van Dongen J, Butcher LM, Ambrose JC, Barrett JE, Lowe R, Rakyan VK, Iotchkova V, Frontini M, Downes K, Ouwehand WH, Laperle J, Jacques PÉ, Bourque G, Bergmann AK, Siebert R, Vellenga E, Saeed S, Matarese F, Martens JH, Stunnenberg HG, Teschendorff AE, Herrero J, Birney E, Dunham I, Beck S (2016). eFORGE: A Tool for Identifying Cell Type-Specific Signal in Epigenomic Data. Cell Reports 17(8):2137-2150. doi: 10.1016/j.celrep.2016.10.059 http://dx.doi.org/10.1016/j.celrep.2016.10.059
 
