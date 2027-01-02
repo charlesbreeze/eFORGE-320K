@@ -397,7 +397,7 @@ def analyze(
         if n < minimum:
             raise ValueError(
                 f"Only {n} eligible sites after filtering (minimum {minimum}). "
-                f"{len(unknown)} unknown or excluded, {len(removed)} nearby."
+                f"{len(unknown)} unknown or excluded, {len(removed)} filtered for proximity to other probes."
             )
         width = 1 if n < 256 else 2 if n < 65536 else 4
         pools, needed, test_bits = packed_bins(db, aid, did, tests, universe, m, width)
@@ -530,8 +530,8 @@ a{color:#095a83}input{padding:8px;border:1px solid #bbcbd7;border-radius:6px;fon
                 f'<p><a href="{quote(pdf_name)}"><b>Open the tissue and cell-type Manhattan plot (PDF)</b></a></p>'
             )
         f.write(
-            f"<p>{len(a['unknown_or_excluded'])} distinct unknown or excluded IDs and "
-            f"{len(a['proximity_removed'])} nearby sites were omitted. "
+            f"<p>{len(a['unknown_or_excluded'])} distinct unknown or excluded IDs. "
+            f"{len(a['proximity_removed'])} filtered for proximity to other probes. "
             'See <a href="run.json">run details</a> or <a href="results.tsv">download full results</a>.</p>'
         )
         if a["zero_pvalue_samples"]:
@@ -795,7 +795,7 @@ def main(argv=None):
         ap.error(str(exc))
     audit = result.audit
     print(
-        f"{audit['retained']} unique probes retained, {len(audit['proximity_removed'])} nearby, "
+        f"{audit['retained']} unique probes retained, {len(audit['proximity_removed'])} filtered for proximity to other probes, "
         f"{len(audit['unknown_or_excluded'])} unknown or excluded. "
         f"{audit['samples']} samples, {args.reps} replicates, seed {args.seed}."
     )

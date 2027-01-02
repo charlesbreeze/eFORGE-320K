@@ -1,5 +1,6 @@
-"""Offline unit tests with synthetic probe IDs. No reference download required."""
+"""Offline tests with synthetic probe IDs and the liver example. No reference download required."""
 
+import csv
 import json
 import math
 import subprocess
@@ -12,6 +13,8 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "mouse"))
 import eforge
 
+
+EXAMPLE = "liver_tDMPs_generated_from_Wanding_Zhou_et_al_Cell_Genomics_2022_GSE184410.txt"
 
 class CitationTests(unittest.TestCase):
     def test_citations_match_readme(self):
@@ -35,19 +38,41 @@ class CitationTests(unittest.TestCase):
             self.assertIn("{" + doi + "}", bib)
         self.assertIn("2020.06.26.172718v3", bib)
 
-    def test_packaged_example_citations(self):
+    def test_liver_example_ids(self):
         root = Path(__file__).resolve().parents[1]
-        if not (root / "example.txt").is_file() or not (eforge.DEFAULT_REFERENCE / "eforge_1.2.db").is_file():
+        example = (root / EXAMPLE).read_bytes()
+        self.assertEqual(example, (root / "example.txt").read_bytes())
+        self.assertEqual(len(example.splitlines()), 103)
+        self.assertEqual(len(set(example.splitlines())), 103)
+
+    def test_packaged_liver_example_and_citations(self):
+        root = Path(__file__).resolve().parents[1]
+        if not (eforge.DEFAULT_REFERENCE / "eforge_1.2.db").is_file():
             self.skipTest("Requires the HPC example and database")
         with tempfile.TemporaryDirectory() as temp:
             run = subprocess.run(
-                [sys.executable, str(root / "mouse" / "eforge.py"), str(root / "example.txt"),
-                 "--reps", "10", "--out", "results"],
+                [sys.executable, str(root / "mouse" / "eforge.py"), str(root / EXAMPLE),
+                 "--out", "results"],
                 cwd=temp, capture_output=True, text=True, check=True,
             )
-            self.assertIn("100 unique probes retained, 3 nearby, 0 unknown or excluded.", run.stdout)
+            self.assertIn("100 unique probes retained, 3 filtered for proximity to other probes, 0 unknown or excluded.", run.stdout)
             audit = json.loads((Path(temp) / "results" / "run.json").read_text())
-            self.assertEqual(len(audit["proximity_removed"]), 3)
+            self.assertEqual(audit["input_rows"], 103)
+            self.assertEqual(audit["retained"], 100)
+            self.assertEqual(audit["proximity_removed"], {
+                "cg43319807": "cg43319806",
+                "cg43876764": "cg43876763",
+                "cg30861329": "cg30861322",
+            })
+            self.assertIn("14 samples at BY q <= 0.05", run.stdout)
+            with (Path(temp) / "results" / "results.tsv").open() as f:
+                rows = list(csv.DictReader(f, delimiter="\t"))
+            self.assertEqual(len(rows), 197)
+            hits = [r for r in rows if float(r["Qvalue"]) <= 0.05]
+            self.assertEqual(len(hits), 14)
+            self.assertEqual({r["Cell"] for r in hits}, {"mLiver"})
+            self.assertEqual(hits[0]["File"], "mLiver-DS14605")
+            self.assertEqual(int(hits[0]["Observed"]), 51)
             for filename in ("CITATIONS.txt", "CITATIONS.bib"):
                 with self.subTest(filename=filename):
                     cited = Path(temp) / "results" / filename
