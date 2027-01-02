@@ -19,6 +19,7 @@ from collections import Counter, defaultdict
 from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
+from textwrap import indent
 from urllib.parse import quote
 
 DEFAULT_REFERENCE = Path(__file__).resolve().parents[1] / "build" / "mouse"
@@ -634,7 +635,9 @@ def write_results(result, path, label, *, title=None):
         w.writeheader()
         for r in sorted(result.rows, key=lambda row: row["Pvalue"]):
             w.writerow({**r, "Zscore": "NA" if r["Zscore"] is None else r["Zscore"]})
-    shutil.copyfile(Path(__file__).resolve().parents[1] / "CITATIONS.txt", path / "CITATIONS.txt")
+    package_root = Path(__file__).resolve().parents[1]
+    for filename in ("CITATIONS.txt", "CITATIONS.bib"):
+        shutil.copyfile(package_root / filename, path / filename)
     write_manhattan(result, pdf, title or label)
     html_report(result, label, path / "results.html", pdf.name)
     return pdf
@@ -646,8 +649,8 @@ def print_citations(out):
 Thank you for using eFORGE-320K.
 
 If you use eFORGE-320K in your research, please cite:
-
-Breeze CE et al. (2016).
+""")
+    print(indent("""Breeze CE et al. (2016).
 eFORGE: A Tool for Identifying Cell Type-Specific Signal in Epigenomic Data.
 Cell Reports 17(8):2137-2150.
 https://doi.org/10.1016/j.celrep.2016.10.059
@@ -667,9 +670,10 @@ Preprint: https://www.biorxiv.org/content/10.1101/2021.05.21.445209v1
 Breeze CE et al. (2020).
 Atlas and developmental dynamics of mouse DNase I hypersensitive sites.
 bioRxiv, version 3. doi: 10.1101/2020.06.26.172718
-https://www.biorxiv.org/content/10.1101/2020.06.26.172718v3
-
+https://www.biorxiv.org/content/10.1101/2020.06.26.172718v3""", "\t"))
+    print(f"""
 Full references: {out / 'CITATIONS.txt'}
+BibTeX: {out / 'CITATIONS.bib'}
 ================================================================""")
 
 

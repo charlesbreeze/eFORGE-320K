@@ -35,7 +35,7 @@ Put one full Illumina probe ID per line in `probes.txt`. At least five probes mu
 python3 mouse/eforge.py probes.txt --out my_results --correction BY --reps 1000
 ```
 
-Use `--correction BH` for Benjamini–Hochberg. Each run writes the Manhattan PDF, `results.html`, `results.tsv`, background counts and a filtering and matching summary in `run.json`. Each successful run also prints the citations and saves the full references in `CITATIONS.txt` in the results directory.
+Use `--correction BH` for Benjamini–Hochberg. Each run writes the Manhattan PDF, `results.html`, `results.tsv`, background counts and a filtering and matching summary in `run.json`. Each successful run also prints the citations and saves the full references in `CITATIONS.txt` and `CITATIONS.bib` in the results directory.
 
 For Slurm, submit the same analysis from the eFORGE-320K directory. Adjust resources and account settings for your cluster.
 
@@ -92,4 +92,4 @@ If you use eFORGE-320K in your research, please cite the [following publications
 
 - Breeze CE, Lazar J, Mercer T, Halow J, Washington I, Lee K, Ibarrientos S, Castillo A, Neri F, Haugen E, Rynes E, Reynolds A, Bates D, Diegel M, Dunn D, Kaul R, Sandstrom R, Meuleman W, Bender MA, Groudine M, Stamatoyannopoulos JA (2020). Atlas and developmental dynamics of mouse DNase I hypersensitive sites. bioRxiv, version 3. doi: 10.1101/2020.06.26.172718 https://www.biorxiv.org/content/10.1101/2020.06.26.172718v3
 
-**[Download all references in BibTeX format](https://raw.githubusercontent.com/charlesbreeze/eFORGE-320K/main/CITATIONS.bib)**
+**[Download all references in BibTeX format](https://cdn.jsdelivr.net/gh/charlesbreeze/eFORGE-320K@main/CITATIONS.bib)**

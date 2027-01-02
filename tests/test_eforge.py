@@ -44,10 +44,17 @@ class CitationTests(unittest.TestCase):
                  "--reps", "10", "--out", "results"],
                 cwd=temp, capture_output=True, text=True, check=True,
             )
-            cited = Path(temp) / "results" / "CITATIONS.txt"
-            self.assertEqual(cited.read_bytes(), (root / "CITATIONS.txt").read_bytes())
+            for filename in ("CITATIONS.txt", "CITATIONS.bib"):
+                with self.subTest(filename=filename):
+                    cited = Path(temp) / "results" / filename
+                    self.assertEqual(cited.read_bytes(), (root / filename).read_bytes())
+                    self.assertIn(str(Path("results") / filename), run.stdout)
             self.assertIn("Thank you for using eFORGE-320K.", run.stdout)
-            self.assertIn("CITATIONS.txt", run.stdout)
+            block = run.stdout.split("please cite:\n\n", 1)[1].split("\n\nFull references:", 1)[0]
+            self.assertEqual(block.count("\tBreeze CE"), 4)
+            for line in block.splitlines():
+                if line:
+                    self.assertTrue(line.startswith("\t") and not line[1:].startswith("\t"))
             for doi in ("10.1016/j.celrep.2016.10.059", "10.1093/bioinformatics/btz456",
                         "10.1007/978-1-0716-1994-0_5", "10.1101/2020.06.26.172718v3"):
                 self.assertIn(doi, run.stdout)
