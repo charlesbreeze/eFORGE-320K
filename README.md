@@ -4,7 +4,7 @@
 
 ## HPC quick start (SQLite database included)
 
-The [32 MB download](https://raw.githubusercontent.com/charlesbreeze/eFORGE-320K/main/dist/eFORGE-320K-hpc.tar.gz) includes the code, a 103-probe liver example and the **prebuilt SQLite database**. You only need Python 3.10 or later with SQLite support. No pip, Conda or database build is required.
+The [32 MB download](https://raw.githubusercontent.com/charlesbreeze/eFORGE-320K/main/dist/eFORGE-320K-hpc.tar.gz) includes the code, a 145-probe liver example and the **prebuilt SQLite database**. You only need Python 3.10 or later with SQLite support. No pip, Conda or database build is required.
 
 Run these commands in a fresh directory on the cluster. Use a compute node for the analysis if your cluster requires it.
 
@@ -16,7 +16,7 @@ python3 --version
 python3 mouse/eforge.py liver_tDMPs_generated_from_Wanding_Zhou_et_al_Cell_Genomics_2022_GSE184410.txt --out liver_results
 ```
 
-**Expected result.** The 1 kb filter removes three probes and retains 100. With the default seed and 1,000 replicates, 14 of 197 profiles pass BY q ≤ 0.05. All 14 are labeled `mLiver`. The top profile, `mLiver-DS14605`, has 51 overlaps versus 10.613 expected. Open `liver_results/results.html` for the ranked results and Manhattan plot PDF.
+**Expected result.** The 1 kb filter removes 16 probes and retains 129. With the default seed and 1,000 replicates, 15 of 197 profiles pass BY q ≤ 0.05 (14 `mLiver`, 1 `mLiver-P0`). The leading profile, `mLiver-DS14605`, has 60 overlaps versus 13.571 expected. Open `liver_results/results.html` for the ranked results and Manhattan plot PDF.
 
 The program automatically reads `build/mouse/eforge_1.2.db` (150 MiB unpacked). It stores precomputed overlaps for 282,744 probe positions across all 197 profiles, so you do not need the original DNase files. [SHA-256 checksum](https://raw.githubusercontent.com/charlesbreeze/eFORGE-320K/main/dist/eFORGE-320K-hpc.tar.gz.sha256)
 
@@ -31,9 +31,13 @@ tar -xzf dist/eFORGE-320K-hpc.tar.gz --strip-components=1 \
 
 We generated [these liver tissue-specific differentially methylated positions (tDMPs)](liver_tDMPs_generated_from_Wanding_Zhou_et_al_Cell_Genomics_2022_GSE184410.txt) from [Wanding Zhou et al., *Cell Genomics* (2022)](https://doi.org/10.1016/j.xgen.2022.100144), [GEO GSE184410](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE184410). The study used the MM285 array. Both mouse eFORGE examples use the same probes, which map to both arrays, and each version tests them against its own full array background. `example.txt` contains the same list for compatibility.
 
-Across 193 postnatal arrays from 16 tissues, including 12 liver arrays, we ranked sites by the lowest mean methylation in any other tissue minus the liver mean. We selected the 100 highest-ranked sites more than 1 kb from each previously selected site. We then added the three highest-ranked neighbors that the default filter would remove in three distinct pairs. The pairs are 13, 69 and 157 bp apart. Probe selection used methylation and position, without consulting DNase I overlaps.
+We included **all 145 probes** with mean methylation at least 35 percentage points lower in liver than in each of the other 15 tissues and a Benjamini–Hochberg (BH) adjusted P < 0.001. We chose the effect size to keep the example small. Neither probe spacing nor DNase I overlaps entered selection. The [selection table](liver_tDMPs_selection.tsv) gives each probe’s means, minimum difference, P value and adjusted P value.
 
-See `proximity_removed` in `liver_results/run.json` for the three pairs. To keep all 103 probes, run `python3 mouse/eforge.py example.txt --noproxy --out liver_unfiltered`.
+We analyzed 193 normal postnatal Tissue Biology arrays, including 12 liver arrays. We averaged passing measurements at the same position within each array (β between 0 and 1, detection P < 0.05) and required data for at least 80% of arrays in each tissue. We fitted tissue means with limma 3.64.3 and took the largest of the 15 one-sided moderated P values per probe for lower methylation in liver. We applied BH across all 233,905 eligible probes. Of 2,044 with adjusted P < 0.001, 145 met the effect-size cutoff. Where multiple assays mapped to the same position, we used the first ID in alphabetical order and listed all IDs in the table.
+
+These P values describe an array-level screen. The metadata do not establish whether tissues came from independent animals. eFORGE separately applies BY correction across the 197 DNase I profiles by default.
+
+See `proximity_removed` in `liver_results/run.json` for the 16 probes filtered at runtime. To retain all 145, run `python3 mouse/eforge.py example.txt --noproxy --out liver_unfiltered`.
 
 ## Run your own analysis
 
