@@ -42,16 +42,20 @@ class CitationTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         example = (root / EXAMPLE).read_bytes()
         self.assertEqual(example, (root / "example.txt").read_bytes())
-        self.assertEqual(len(example.splitlines()), 145)
-        self.assertEqual(len(set(example.splitlines())), 145)
+        self.assertEqual(len(example.splitlines()), 195)
+        self.assertEqual(len(set(example.splitlines())), 195)
         with (root / "liver_tDMPs_selection.tsv").open() as f:
             selected = list(csv.DictReader(f, delimiter="\t"))
         self.assertEqual([row["Input_probe"] for row in selected], example.decode().splitlines())
+        adjusted = [float(row["BH_adjusted_P"]) for row in selected]
+        self.assertEqual(adjusted, sorted(adjusted))
+        self.assertTrue(all(0 <= p < 1e-30 for p in adjusted))
+        self.assertEqual(len({row["ID"] for row in selected}), 195)
         for row in selected:
-            self.assertGreaterEqual(float(row["min_delta_beta"]), 0.35)
-            self.assertLess(float(row["BH_adjusted_P"]), 0.001)
-            self.assertAlmostEqual(float(row["next_mean"]) - float(row["mean_liver"]),
-                                   float(row["min_delta_beta"]))
+            self.assertEqual(row["Liver_direction"], "Hypomethylated")
+            self.assertLess(float(row["mean_liver"]), float(row["next_mean"]))
+            self.assertLessEqual(float(row["P_max"]), float(row["BH_adjusted_P"]))
+            self.assertIn(row["Input_probe"], row["GEO_assays_at_position"].split(","))
 
     def test_packaged_liver_example_and_citations(self):
         root = Path(__file__).resolve().parents[1]
@@ -63,20 +67,20 @@ class CitationTests(unittest.TestCase):
                  "--out", "results"],
                 cwd=temp, capture_output=True, text=True, check=True,
             )
-            self.assertIn("129 unique probes retained, 16 filtered for proximity to other probes, 0 unknown or excluded.", run.stdout)
+            self.assertIn("176 unique probes retained, 19 filtered for proximity to other probes, 0 unknown or excluded.", run.stdout)
             audit = json.loads((Path(temp) / "results" / "run.json").read_text())
-            self.assertEqual(audit["input_rows"], 145)
-            self.assertEqual(audit["retained"], 129)
-            self.assertEqual(len(audit["proximity_removed"]), 16)
-            self.assertIn("15 samples at BY q <= 0.05", run.stdout)
+            self.assertEqual(audit["input_rows"], 195)
+            self.assertEqual(audit["retained"], 176)
+            self.assertEqual(len(audit["proximity_removed"]), 19)
+            self.assertIn("14 samples at BY q <= 0.05", run.stdout)
             with (Path(temp) / "results" / "results.tsv").open() as f:
                 rows = list(csv.DictReader(f, delimiter="\t"))
             self.assertEqual(len(rows), 197)
             hits = [r for r in rows if float(r["Qvalue"]) <= 0.05]
-            self.assertEqual(len(hits), 15)
+            self.assertEqual(len(hits), 14)
             self.assertEqual(sum(r["Cell"] == "mLiver" for r in hits), 14)
             self.assertEqual(hits[0]["File"], "mLiver-DS14605")
-            self.assertEqual(int(hits[0]["Observed"]), 60)
+            self.assertEqual(int(hits[0]["Observed"]), 68)
             for filename in ("CITATIONS.txt", "CITATIONS.bib"):
                 with self.subTest(filename=filename):
                     cited = Path(temp) / "results" / filename
